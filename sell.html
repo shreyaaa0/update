@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sell Books – Kora Books</title>
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: #f0f0f0;
+}
+
+header {
+    background: #26264F;
+    color: white;
+    padding: 25px 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    position: sticky;
+    top: 0;
+}
+
+header .logo { 
+    font-size:30px; 
+    font-weight:700; 
+}
+
+.nav-links ul {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.nav-links ul li {
+    margin-left: 40px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.nav-links ul li:hover { 
+    opacity:0.7;
+ }
+
+.container {
+    width: 500px;
+    max-width: 90%;
+    margin: 50px auto;
+    background: white;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.container h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 28px;
+    color: #26264F;
+}
+
+label {
+     font-weight:600; 
+     margin-top:15px; 
+     display:block; 
+     color:#555; }
+
+input, select, textarea, button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+textarea { 
+    resize: vertical; 
+    min-height: 80px; 
+}
+
+button {
+    margin-top: 20px;
+    background: #26264F;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+button:hover { 
+    background: #ff5722; 
+    transform: scale(1.03); 
+}
+
+.save {
+    display: block;
+    margin: 30px auto;
+    background: #26264F;
+    padding: 15px 40px;
+    font-size: 18px;
+    border-radius: 8px;
+}
+
+.save:hover { background:#ff5722; transform: scale(1.05); }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Kora Books</div>
+    <div class="nav-links">
+        <ul>
+            <li onclick="window.location='index.html'">Home</li>
+            <li onclick="window.location='sell.html'">Sell Books</li>
+            <li onclick="window.location='notes.html'">Notes</li>
+        </ul>
+    </div>
+</header>
+
+<div class="container">
+    <h2>Sell Your Book</h2>
+
+    <label>Book Image</label>
+    <input type="file" id="imageInput" accept="image/*">
+
+    <label>Book Title</label>
+    <input type="text" id="titleInput" placeholder="Enter book title">
+
+    <label>Category</label>
+    <select id="categoryInput">
+        <option value="">Select Category</option>
+        <option value="Fiction">Fiction</option>
+        <option value="Academic">Academic</option>
+        <option value="Comics">Comics</option>
+        <option value="Notes">Notes</option>
+    </select>
+
+    <label>Price</label>
+    <input type="number" id="priceInput" placeholder="Enter price">
+
+    <label>Description (optional)</label>
+    <textarea id="descriptionInput" placeholder="Add details about your book"></textarea>
+
+    <button onclick="submitBook()">Submit</button>
+</div>
+
+<button class="save" onclick="goToBooks()">Your Books</button>
+
+<script>
+function submitBook() {
+    const title = document.getElementById("titleInput").value
+    const price = document.getElementById("priceInput").value
+    const category = document.getElementById("categoryInput").value
+    const description = document.getElementById("descriptionInput").value
+    const imageFile = document.getElementById("imageInput").files[0]
+
+    if (!title || !price || !category || !imageFile) {
+        alert("Please fill all required fields.")
+        return
+    }
+
+    const reader = new FileReader()
+    reader.onload = function(e) {
+        const imageUrl = e.target.result
+        let books = JSON.parse(localStorage.getItem("books")) || []
+
+        books.push({title, price, category, description, image: imageUrl})
+        localStorage.setItem("books", JSON.stringify(books))
+        window.location.href = "books.html"
+    }
+    reader.readAsDataURL(imageFile)
+}
+
+function goToBooks() {
+    window.location.href = "books.html"
+}
+</script>
+
+</body>
+</html>

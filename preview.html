@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Books – Kora Books</title>
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: #fafafa;
+    color: #333;
+}
+header {
+    background: #26264F;
+    color: white;
+    padding: 25px 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+header .logo {
+     font-size: 30px; 
+     font-weight: 700; 
+    }
+.nav-links ul { 
+    display: flex;
+     list-style: none; 
+     margin: 0; 
+     padding: 0; }
+.nav-links ul li {
+    margin-left: 40px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.nav-links ul li:hover { opacity: 0.6; }
+
+.layout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 40px;
+    margin: 60px auto 40px;
+}
+
+.book-card, .plus-card {
+    width: 250px;
+    height: 420px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    text-align: center;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.book-card img { 
+    width: 100%; 
+    height: 250px;
+     object-fit: cover; 
+     border-radius: 8px; 
+    }
+.title { 
+    margin-top: 10px; 
+    font-weight: bold; 
+}
+.price { 
+    margin-top: 5px; 
+    color: #2c2c54; 
+    font-weight: bold; 
+}
+
+button {
+    padding: 10px;
+    width: 100%;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: 0.2s;
+    font-size: 14px;
+}
+.buy-btn { 
+    background: #1e88e5; 
+    color: white; 
+}
+.delete-btn { 
+    background: #e63946; 
+    color: white; }
+button:hover { 
+    opacity: 0.8; 
+}
+
+.plus-card {
+    font-size: 80px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    color: #2c2c54;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Kora Books</div>
+    <div class="nav-links">
+        <ul>
+            <li onclick="window.location='index.html'">Home</li>
+            <li onclick="window.location='sell.html'">Sell Books</li>
+            <li onclick="window.location='notes.html'">Notes</li>
+        </ul>
+    </div>
+</header>
+
+<div class="layout" id="booksContainer"></div>
+
+<script>
+let books = JSON.parse(localStorage.getItem("books")) || [];
+
+function loadBooks() {
+    const container = document.getElementById("booksContainer");
+    container.innerHTML = books.map((b,i)=>
+        `<div class='book-card'>
+            <img src='${b.image}'>
+            <div class='title'>${b.title}</div>
+            <div class='price'>$${b.price}</div>
+            <button class="buy-btn" onclick="buyBook(${i})">Buy</button>
+            <button class="delete-btn" onclick="deleteBook(${i})">Delete</button>
+        </div>`).join('');
+    container.innerHTML += `<div class="plus-card" onclick="window.location='sell.html'">+</div>`;
+}
+
+function buyBook(i){ window.location="buy.html?book="+i; }
+function deleteBook(i){
+    if(confirm("Delete this book?")){
+        books.splice(i,1);
+        localStorage.setItem("books",JSON.stringify(books));
+        loadBooks();
+    }
+}
+
+loadBooks();
+</script>
+
+</body>
+</html>

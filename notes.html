@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kora Books – Notes</title>
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: #fafafa;
+}
+
+header {
+    background: #26264F;
+    color: white;
+    padding: 25px 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+header .logo {
+    font-size: 30px;
+    font-weight: 700;
+}
+
+header ul {
+    display: flex;
+    list-style: none;
+    gap: 40px;
+    margin: 0;
+    padding: 0;
+}
+
+header ul li {
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+header ul li:hover { opacity: 0.7; }
+
+.container {
+    display: flex;
+    margin: 40px;
+    gap: 30px;
+}
+
+.left-box {
+    width: 40%;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+}
+
+.left-box h2 {
+     margin-top: 0; 
+    }
+
+input {
+     width:100%; 
+     padding:10px; 
+     margin:8px 0 15px; 
+     font-size:15px; 
+     border:1px solid #bbb; 
+     border-radius:6px; 
+    }
+
+button {
+    width:100%;
+    padding:12px;
+    font-size:16px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    color:rgb(255, 255, 255);
+    margin-top:8px;
+    background-color: #26264F;
+}
+
+button.buy { 
+    background:#1e88e5; 
+}
+button.delete { 
+    background:#d32f2f;
+ }
+button:hover { 
+    opacity:0.8;
+ }
+
+.right-box {
+    width: 60%;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px,1fr));
+    gap: 20px;
+}
+
+.note-card {
+    background:white;
+    padding:15px;
+    border-radius:10px;
+    box-shadow:0 3px 10px rgba(0,0,0,0.1);
+    animation: pop 0.3s ease;
+}
+
+.note-card img { 
+    width:100%; 
+    border-radius:8px;
+     margin-bottom:10px;
+     }
+.note-card h3 {
+     margin:0 0 5px; 
+    }
+@keyframes pop { from{transform:scale(0.7); opacity:0;} to{transform:scale(1); opacity:1;} }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Kora Books</div>
+    <ul>
+        <li onclick="window.location='index.html'">Home</li>
+        <li onclick="window.location='sell.html'">Sell Books</li>
+        <li onclick="window.location='notes.html'">Notes</li>
+    </ul>
+</header>
+
+<div class="container">
+    <div class="left-box">
+        <h2>Create a Note</h2>
+        <input type="text" id="noteTitle" placeholder="Enter note title">
+        <input type="number" id="notePrice" placeholder="Enter note price">
+        <input type="file" id="noteImage" accept="image/*">
+        <button onclick="addNote()">Add Note</button>
+    </div>
+    <div class="right-box" id="notesContainer"></div>
+</div>
+
+<script>
+let notes = JSON.parse(localStorage.getItem("notes")) || []
+
+function showNotes() {
+    const container = document.getElementById("notesContainer")
+    container.innerHTML = notes.length === 0
+        ? "<h2 style='grid-column:1/-1;text-align:center;color:#555;'>No notes added yet 📚</h2>"
+        : notes.map((note,i) => `
+            <div class="note-card">
+                <img src="${note.image}">
+                <h3>${note.title}</h3>
+                <p><b>₹${note.price}</b></p>
+                <button class="buy" onclick="buyNote(${i})">Buy</button>
+                <button class="delete" onclick="deleteNote(${i})">Delete</button>
+            </div>
+        `).join('')
+}
+
+function addNote() {
+    const title = document.getElementById("noteTitle").value
+    const price = document.getElementById("notePrice").value
+    const imageFile = document.getElementById("noteImage").files[0]
+    if(!title || !price || !imageFile){ alert("Please fill all fields and upload an image!"); return }
+    
+    const reader = new FileReader()
+    reader.onload = e => {
+        notes.push({title, price, image: e.target.result})
+        localStorage.setItem("notes", JSON.stringify(notes))
+        showNotes()
+        document.getElementById("noteTitle").value = ""
+        document.getElementById("notePrice").value = ""
+        document.getElementById("noteImage").value = ""
+    }
+    reader.readAsDataURL(imageFile)
+}
+
+function deleteNote(i){ if(confirm("Delete this note?")) { notes.splice(i,1); localStorage.setItem("notes", JSON.stringify(notes)); showNotes() } }
+
+function buyNote(i){ localStorage.setItem("selectedBook", JSON.stringify(notes[i])); window.location="buy.html" }
+
+showNotes()
+</script>
+
+</body>
+</html>
